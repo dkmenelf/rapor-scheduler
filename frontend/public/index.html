@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ziraat Teknoloji — Rapor Scheduler</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; color: #333; }
+
+    /* LOGIN */
+    #login-ekrani {
+      min-height: 100vh; display: flex;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #c0001a 0%, #8b0000 100%);
+    }
+    .login-kart {
+      background: white; border-radius: 16px;
+      padding: 48px 40px; width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .login-logo {
+      width: 80px; height: 80px; background: #c0001a;
+      border-radius: 50%; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+    }
+    .login-kart h1 { font-size: 22px; color: #c0001a; margin-bottom: 6px; }
+    .login-kart p { font-size: 13px; color: #888; margin-bottom: 28px; }
+    .login-kart input {
+      width: 100%; padding: 12px 16px; margin-bottom: 14px;
+      border: 1.5px solid #ddd; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border 0.2s;
+    }
+    .login-kart input:focus { border-color: #c0001a; }
+    .login-btn {
+      width: 100%; padding: 13px; background: #c0001a;
+      color: white; border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: #8b0000; }
+    .login-hata { color: #c0001a; font-size: 13px; margin-top: 12px; }
+
+    /* ANA UYGULAMA */
+    #uygulama { display: none; }
+
+    header {
+      background: #c0001a; color: white;
+      padding: 0 32px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .header-sol { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 40px; height: 40px; background: white;
+      border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; font-size: 20px;
+    }
+    .header-baslik { font-size: 18px; font-weight: 700; }
+    .header-alt { font-size: 12px; opacity: 0.8; }
+    .cikis-btn {
+      background: rgba(255,255,255,0.2); border: none;
+      color: white; padding: 8px 16px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; transition: background 0.2s;
+    }
+    .cikis-btn:hover { background: rgba(255,255,255,0.3); }
+
+    /* SEKMELER */
+    .sekmeler {
+      background: white; border-bottom: 1px solid #eee;
+      padding: 0 32px; display: flex; gap: 0;
+    }
+    .sekme {
+      padding: 16px 24px; font-size: 14px; font-weight: 500;
+      color: #666; cursor: pointer; border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .sekme:hover { color: #c0001a; }
+    .sekme.aktif { color: #c0001a; border-bottom-color: #c0001a; }
+
+    .icerik { max-width: 1000px; margin: 32px auto; padding: 0 24px; }
+    .sayfa { display: none; }
+    .sayfa.aktif { display: block; }
+
+    /* KARTLAR */
+    .kart {
+      background: white; border-radius: 12px;
+      padding: 28px; margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .kart-baslik {
+      font-size: 16px; font-weight: 700; color: #c0001a;
+      margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 2px solid #f5f5f5;
+    }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grup { margin-bottom: 0; }
+    .form-grup.tam { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600;
+            color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid #e0e0e0; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border 0.2s;
+      background: #fafafa;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #c0001a; background: white;
+    }
+    textarea { resize: vertical; min-height: 80px; font-family: monospace; font-size: 13px; }
+    .cron-yardim { font-size: 12px; color: #999; margin-top: 6px; }
+    .cron-yardim code {
+      background: #f0f0f0; padding: 2px 6px;
+      border-radius: 4px; margin-right: 4px;
+    }
+
+    .btn {
+      padding: 11px 24px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-kirmizi { background: #c0001a; color: white; }
+    .btn-kirmizi:hover { background: #8b0000; }
+    .btn-yesil { background: #2e7d32; color: white; }
+    .btn-yesil:hover { background: #1b5e20; }
+    .btn-gri { background: #757575; color: white; }
+    .btn-gri:hover { background: #424242; }
+    .btn-kucuk { padding: 6px 14px; font-size: 12px; }
+
+    /* ÖNIZLEME TABLOSU */
+    .onizleme-alan {
+      margin-top: 16px; overflow-x: auto;
+      border: 1.5px solid #e0e0e0; border-radius: 8px; display: none;
+    }
+    .onizleme-alan table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .onizleme-alan th {
+      background: #c0001a; color: white;
+      padding: 10px 14px; text-align: left; white-space: nowrap;
+    }
+    .onizleme-alan td { padding: 9px 14px; border-bottom: 1px solid #f0f0f0; }
+    .onizleme-alan tr:last-child td { border-bottom: none; }
+    .onizleme-alan tr:hover td { background: #fff5f5; }
+
+    /* GÖREV TABLOSU */
+    .tablo-sarici { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      background: #fafafa; padding: 12px 16px;
+      text-align: left; border-bottom: 2px solid #eee;
+      font-size: 12px; text-transform: uppercase;
+      letter-spacing: 0.5px; color: #777;
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid #f5f5f5; }
+    tr:hover td { background: #fff8f8; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    .badge-yesil { background: #e8f5e9; color: #2e7d32; }
+    .badge-gri { background: #f5f5f5; color: #757575; }
+    .badge-kirmizi { background: #ffebee; color: #c0001a; }
+    .badge-mavi { background: #e3f2fd; color: #1565c0; }
+
+    .buton-grup { display: flex; gap: 6px; }
+
+    /* LOG TABLOSU */
+    .log-durum-basarili { color: #2e7d32; font-weight: 600; }
+    .log-durum-hata { color: #c0001a; font-weight: 600; }
+
+    /* BİLDİRİM */
+    #bildirim {
+      position: fixed; top: 80px; right: 24px;
+      padding: 14px 20px; border-radius: 10px;
+      font-size: 14px; display: none; z-index: 999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      color: white; min-width: 260px;
+    }
+
+    .bos-mesaj { text-align: center; color: #bbb; padding: 40px 0; font-size: 14px; }
+
+    /* İSTATİSTİK KARTLARI */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-kart {
+      background: white; border-radius: 12px; padding: 20px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-left: 4px solid #c0001a;
+    }
+    .stat-sayi { font-size: 32px; font-weight: 700; color: #c0001a; }
+    .stat-etiket { font-size: 13px; color: #888; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-ekrani">
+  <div class="login-kart">
+    <div class="login-logo">🌾</div>
+    <h1>Ziraat Teknoloji</h1>
+    <p>Rapor Scheduler Sistemine Giriş</p>
+    <input type="text" id="kullanici-adi" placeholder="Kullanıcı Adı"/>
+    <input type="password" id="sifre" placeholder="Şifre" onkeydown="if(event.key==='Enter') girisYap()"/>
+    <button class="login-btn" onclick="girisYap()">Giriş Yap</button>
+    <div class="login-hata" id="login-hata"></div>
+  </div>
+</div>
+
+<!-- ANA UYGULAMA -->
+<div id="uygulama">
+  <header>
+    <div class="header-sol">
+      <div class="header-logo">🌾</div>
+      <div>
+        <div class="header-baslik">Rapor Scheduler</div>
+        <div class="header-alt">Ziraat Teknoloji — Raporlama & İş Zekası</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+  <div style="text-align:right">
+    <div style="font-size:13px;font-weight:600" id="header-kullanici"></div>
+    <div style="font-size:11px;opacity:0.7" id="header-rol"></div>
+  </div>
+  <button onclick="dilDegistir()" id="dil-btn"
+          style="background:rgba(255,255,255,0.2);border:none;color:white;
+                 padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;margin-right:8px">
+    🌐 EN
+  </button>
+  <button class="cikis-btn" onclick="cikisYap()">⬅ Çıkış</button>
+</div>
+  </header>
+
+ <div class="sekmeler">
+    <div class="sekme aktif" onclick="sekmeAc('gorevler', this)">📋 Görevler</div>
+    <div class="sekme" onclick="sekmeAc('yeni', this)">➕ Yeni Rapor</div>
+    <div class="sekme" onclick="sekmeAc('loglar', this); loglariYukle()">📜 Çalışma Geçmişi</div>
+    <div class="sekme" onclick="sekmeAc('dashboard', this); dashboardYukle()">📊 Dashboard</div>
+    <div class="sekme" onclick="sekmeAc('anomali', this); anomalileriYukle()">🚨 Anomali İzleme</div>
+    <div class="sekme" onclick="sekmeAc('nlp', this)">🤖 Akıllı Sorgu</div>
+    <div class="sekme" onclick="sekmeAc('cokkaynakli', this)">🔗 Çok Kaynaklı</div>
+    <div class="sekme" onclick="sekmeAc('sablonlar', this); sablonlariYukle()">📋 Şablonlar</div>
+    <div class="sekme" id="admin-sekme" onclick="sekmeAc('admin', this); kullanicilariYukle()" style="display:none">👑 Admin</div>
+    <div class="sekme" onclick="sekmeAc('karsilastir', this)">⚖️ Karşılaştır</div>
+    <div class="sekme" onclick="sekmeAc('canli', this); canliDashboardBaslat()">📡 Canlı</div>
+    <div class="sekme" onclick="sekmeAc('agent', this)">🤖 AI Agent</div>
+</div>
+
+  <div class="icerik">
+
+    <!-- İSTATİSTİKLER -->
+    <div class="stat-grid">
+      <div class="stat-kart">
+        <div class="stat-sayi" id="stat-toplam">0</div>
+        <div class="stat-etiket">Toplam Görev</div>
+      </div>
+      <div class="stat-kart" style="border-left-color:#2e7d32">
+        <div class="stat-sayi" style="color:#2e7d32" id="stat-aktif">0</div>
+        <div class="stat-etiket">Aktif Görev</div>
+      </div>
+      <div class="stat-kart" style="border-left-color:#1565c0">
+        <div class="stat-sayi" style="color:#1565c0" id="stat-log">0</div>
+        <div class="stat-etiket">Toplam Çalışma</div>
+      </div>
+    </div>
+
+    <!-- GÖREVLER SAYFASI -->
+    <div class="sayfa aktif" id="sayfa-gorevler">
+      <div class="kart">
+        <div class="kart-baslik">📋 Rapor Görevleri</div>
+        <div class="tablo-sarici">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Rapor Adı</th>
+                <th>Format</th>
+                <th>Zamanlama</th>
+                <th>E-posta</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="gorev-tablosu">
+              <tr><td colspan="7" class="bos-mesaj">Henüz görev yok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- YENİ RAPOR SAYFASI -->
+    <div class="sayfa" id="sayfa-yeni">
+      <div class="kart">
+        <div class="kart-baslik">➕ Yeni Rapor Görevi Oluştur</div>
+        <div class="form-grid">
+          <div class="form-grup">
+            <label>Rapor Adı</label>
+            <input type="text" id="ad" placeholder="Haftalık Satış Raporu"/>
+          </div>
+          <div class="form-grup">
+            <label>Çıktı Formatı</label>
+            <select id="format">
+              <option value="excel">Excel (.xlsx)</option>
+              <option value="csv">CSV (.csv)</option>
+            </select>
+          </div>
+          <div class="form-grup">
+            <label>E-posta</label>
+            <input type="email" id="email" placeholder="rapor@ziraatteknoloji.com.tr"/>
+          </div>
+          <div class="form-grup">
+            <label>CC (İsteğe Bağlı)</label>
+            <input type="email" id="cc_email" placeholder="yonetici@ziraatteknoloji.com.tr"/>
+          </div>
+          <div class="form-grup tam">
+            <label>SQL Sorgusu</label>
+            <textarea id="sql_sorgu" placeholder="SELECT * FROM tablo_adi"></textarea>
+          </div>
+          <div class="form-grup tam">
+            <button class="btn btn-gri btn-kucuk" onclick="onizle()" style="margin-bottom:8px">
+              🔍 SQL Önizle (İlk 10 Satır)
+            </button>
+            <div class="onizleme-alan" id="onizleme-alan"></div>
+          </div>
+          <div class="form-grup">
+            <label>Zamanlama (Cron)</label>
+            <input type="text" id="cron_ifade" placeholder="0 9 * * 1"/>
+            <div class="cron-yardim">
+              <code>0 9 * * 1</code> Her Pazartesi 09:00 &nbsp;
+              <code>0 8 * * *</code> Her gün 08:00 &nbsp;
+              <code>0 9 1 * *</code> Her ayın 1'i
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:24px">
+          <button class="btn btn-kirmizi" onclick="gorevEkle()">📅 Görevi Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG SAYFASI -->
+    <div class="sayfa" id="sayfa-loglar">
+      <div class="kart">
+        <div class="kart-baslik">📜 Çalışma Geçmişi</div>
+        <div class="tablo-sarici">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Rapor Adı</th>
+                <th>Durum</th>
+                <th>Mesaj</th>
+              </tr>
+            </thead>
+            <tbody id="log-tablosu">
+              <tr><td colspan="4" class="bos-mesaj">Henüz log yok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANOMALİ SAYFASI -->
+<div class="sayfa" id="sayfa-anomali">
+  <div class="kart">
+    <div class="kart-baslik">🚨 Yeni Anomali Kuralı</div>
+    <div class="form-grid">
+      <div class="form-grup">
+        <label>Kural Adı</label>
+        <input type="text" id="a-ad" placeholder="Yüksek İşlem Hacmi Alarmı"/>
+      </div>
+      <div class="form-grup">
+        <label>E-posta</label>
+        <input type="email" id="a-email" placeholder="alarm@ziraatteknoloji.com.tr"/>
+      </div>
+      <div class="form-grup tam">
+        <label>SQL Sorgusu (Tek Sayı Döndürmeli)</label>
+        <textarea id="a-sql" placeholder="SELECT SUM(tutar) FROM islemler WHERE tarih >= NOW() - INTERVAL '1 hour'"></textarea>
+      </div>
+      <div class="form-grup">
+        <label>Koşul</label>
+        <select id="a-operator">
+          <option value="gt">Büyüktür (&gt;)</option>
+          <option value="lt">Küçüktür (&lt;)</option>
+          <option value="gte">Büyük Eşittir (&gt;=)</option>
+          <option value="lte">Küçük Eşittir (&lt;=)</option>
+          <option value="eq">Eşittir (=)</option>
+        </select>
+      </div>
+      <div class="form-grup">
+        <label>Eşik Değer</label>
+        <input type="number" id="a-esik" placeholder="1000000"/>
+      </div>
+      <div class="form-grup">
+        <label>Kontrol Sıklığı (Dakika)</label>
+        <input type="number" id="a-siklik" value="60"/>
+      </div>
+    </div>
+    <div style="margin-top:20px">
+      <button class="btn btn-kirmizi" onclick="anomaliEkle()">🚨 Kuralı Kaydet</button>
+    </div>
+  </div>
+
+  <div class="kart">
+    <div class="kart-baslik">📋 Aktif Anomali Kuralları</div>
+    <div class="tablo-sarici">
+      <table>
+        <thead>
+          <tr>
+            <th>Kural Adı</th>
+            <th>Koşul</th>
+            <th>Eşik</th>
+            <th>Sıklık</th>
+            <th>E-posta</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="anomali-tablosu">
+          <tr><td colspan="6" class="bos-mesaj">Henüz kural yok</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Örnek Kurallar -->
+  <div class="kart">
+    <div class="kart-baslik">💡 Hazır Örnek Kurallar</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:#fff5f5;border:1px solid #ffcdd2;border-radius:8px;padding:16px;cursor:pointer"
+           onclick="ornekKuralDoldur('Yüksek Saatlik İşlem Hacmi', 
+           `SELECT COALESCE(SUM(tutar),0) FROM islemler WHERE tarih >= NOW() - INTERVAL \'1 hour\' AND durum=\'Tamamlandı\'`,
+           'gt', '500000', 30)">
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">📈 Yüksek Saatlik Hacim</div>
+        <div style="font-size:12px;color:#888">Son 1 saatte işlem hacmi 500K₺ üstüne çıkarsa alarm</div>
+      </div>
+      <div style="background:#fff5f5;border:1px solid #ffcdd2;border-radius:8px;padding:16px;cursor:pointer"
+           onclick="ornekKuralDoldur('Yüksek İptal Oranı',
+           `SELECT COUNT(*)*100.0/NULLIF((SELECT COUNT(*) FROM islemler),0) FROM islemler WHERE durum=\'İptal\'`,
+           'gt', '15', 60)">
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">❌ Yüksek İptal Oranı</div>
+        <div style="font-size:12px;color:#888">İptal oranı %15 üstüne çıkarsa alarm</div>
+      </div>
+      <div style="background:#fff5f5;border:1px solid #ffcdd2;border-radius:8px;padding:16px;cursor:pointer"
+           onclick="ornekKuralDoldur('Düşük Kredi Onay Oranı',
+           `SELECT COUNT(*)*100.0/NULLIF((SELECT COUNT(*) FROM kredi_basvurulari),0) FROM kredi_basvurulari WHERE durum=\'Onaylandı\'`,
+           'lt', '50', 120)">
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">🏦 Düşük Kredi Onayı</div>
+        <div style="font-size:12px;color:#888">Kredi onay oranı %50 altına düşerse alarm</div>
+      </div>
+      <div style="background:#fff5f5;border:1px solid #ffcdd2;border-radius:8px;padding:16px;cursor:pointer"
+           onclick="ornekKuralDoldur('Yeni Müşteri Yok',
+           `SELECT COUNT(*) FROM musteriler WHERE kayit_tarihi = CURRENT_DATE`,
+           'lt', '1', 480)">
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">👤 Yeni Müşteri Yok</div>
+        <div style="font-size:12px;color:#888">Bugün hiç yeni müşteri kaydı yoksa alarm</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NLP SAYFASI -->
+<div class="sayfa" id="sayfa-nlp">
+  <div class="kart">
+    <div class="kart-baslik">🤖 Doğal Dilde Veri Sorgulama</div>
+    <p style="color:#888;font-size:13px;margin-bottom:20px">
+      Türkçe olarak sorunuzu yazın, sistem otomatik SQL'e çevirip sonucu göstersin.
+    </p>
+
+    <div style="display:flex;gap:12px;margin-bottom:16px">
+      <input type="text" id="nlp-soru"
+             placeholder="Örn: Geçen ay en çok işlem yapan 5 şube hangileri?"
+             style="flex:1"
+             onkeydown="if(event.key==='Enter') nlpSorgu()"/>
+      <button class="btn btn-kirmizi" onclick="nlpSorgu()">🔍 Sorgula</button>
+    </div>
+
+    <div style="margin-bottom:20px">
+      <div style="font-size:12px;color:#888;margin-bottom:8px;font-weight:600">💡 ÖRNEK SORULAR</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">En yüksek işlem hacmine sahip 10 şube</span>
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">Bu ay onaylanan kredilerin toplam tutarı</span>
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">Bölge bazında müşteri dağılımı</span>
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">Son 30 günde iptal edilen işlemler</span>
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">En fazla kredi başvurusu olan şubeler</span>
+        <span class="ornek-soru" onclick="nlpOrnekDoldur(this)">Döviz işlemlerinin para birimine göre dağılımı</span>
+      </div>
+    </div>
+
+    <div id="nlp-sql-alan" style="display:none;margin-bottom:16px">
+      <div style="font-size:12px;color:#888;font-weight:600;margin-bottom:6px">ÜRETİLEN SQL</div>
+      <pre id="nlp-sql-goster" style="background:#1e1e1e;color:#4ec9b0;padding:16px;
+           border-radius:8px;font-size:13px;overflow-x:auto;white-space:pre-wrap"></pre>
+      <button class="btn btn-gri btn-kucuk" style="margin-top:8px" onclick="sqlRaporaEkle()">
+        📋 Bu SQL'i Rapor Olarak Kaydet
+      </button>
+    </div>
+
+    <div id="nlp-sonuc-alan" style="display:none">
+      <div style="font-size:12px;color:#888;font-weight:600;margin-bottom:8px">SORGU SONUCU</div>
+      <div class="tablo-sarici">
+        <table>
+          <thead id="nlp-thead"></thead>
+          <tbody id="nlp-tbody"></tbody>
+        </table>
+      </div>
+<div id="nlp-kayit-sayisi" style="font-size:12px;color:#888;margin-top:8px;text-align:right"></div>
+
+<div id="ai-yorum-alan" style="display:none;margin-top:16px">
+  <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:10px;padding:20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="font-size:24px">🧠</div>
+      <div>
+        <div style="color:white;font-weight:700;font-size:14px">AI Rapor Yorumu</div>
+        <div style="color:#888;font-size:11px">Ollama llama3.2 tarafından üretildi</div>
+      </div>
+      <button onclick="aiYorumUret()" id="ai-yorum-btn"
+              style="margin-left:auto;background:#C0001A;color:white;border:none;
+                     padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px">
+        🧠 Yorum Üret
+      </button>
+    </div>
+    <div id="ai-yorum-icerik" style="color:#e0e0e0;font-size:13px;line-height:1.8;
+         white-space:pre-wrap;display:none"></div>
+    <div id="ai-yorum-yukleniyor" style="color:#888;font-size:13px;display:none">
+      ⏳ AI analiz ediyor...
+    </div>
+  </div>
+</div>
+      </div>
+    </div>
+
+    <div id="nlp-yukleniyor" style="display:none;text-align:center;padding:40px;color:#888">
+      <div style="font-size:32px;margin-bottom:12px">🤖</div>
+      <div>SQL üretiliyor ve çalıştırılıyor...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ÇOK KAYNAKLI RAPOR -->
+<div class="sayfa" id="sayfa-cokkaynakli">
+  <div class="kart">
+    <div class="kart-baslik">🔗 Çok Kaynaklı Rapor — DB + CSV Birleştirme</div>
+    <p style="color:#888;font-size:13px;margin-bottom:20px">
+      Kendi CSV dosyanızı yükleyin, veritabanı verisiyle birleştirin ve tek Excel raporu alın.
+    </p>
+
+    <div class="form-grid">
+      <div class="form-grup tam">
+        <label>1. CSV Dosyası Yükle</label>
+        <input type="file" id="csv-dosya" accept=".csv"
+               style="padding:8px;background:white;cursor:pointer"/>
+        <div style="font-size:12px;color:#888;margin-top:6px">
+          CSV'nin en az bir kolonu DB sorgusuyla ortak olmalı (birleştirme kolonu)
+        </div>
+      </div>
+
+      <div class="form-grup tam">
+        <label>2. Veritabanı SQL Sorgusu</label>
+        <textarea id="ck-sql" placeholder="SELECT sube_id, sube_adi, sehir, SUM(tutar) as gerceklesen FROM islemler i JOIN subeler s ON i.sube_id = s.id GROUP BY sube_id, sube_adi, sehir"></textarea>
+      </div>
+
+      <div class="form-grup">
+        <label>3. Birleştirme Kolonu</label>
+        <input type="text" id="ck-kolon" placeholder="sube_id"/>
+        <div style="font-size:12px;color:#888;margin-top:6px">
+          Her iki kaynakta da aynı isimde olmalı
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <button class="btn btn-kirmizi" onclick="cokKaynakliRapor()">
+        🔗 Birleştir ve İndir
+      </button>
+    </div>
+  </div>
+
+  <!-- ÖRNEK SENARYO -->
+  <div class="kart">
+    <div class="kart-baslik">💡 Örnek Kullanım Senaryosu</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center">
+      <div style="background:#fff5f5;border-radius:8px;padding:20px">
+        <div style="font-size:28px;margin-bottom:8px">📄</div>
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">CSV Dosyanız</div>
+        <div style="font-size:12px;color:#888">Şube hedefleri, bütçe planları, harici veriler</div>
+      </div>
+      <div style="background:#f5f5f5;border-radius:8px;padding:20px;display:flex;align-items:center;justify-content:center">
+        <div style="font-size:28px">🔗</div>
+      </div>
+      <div style="background:#fff5f5;border-radius:8px;padding:20px">
+        <div style="font-size:28px;margin-bottom:8px">🗄️</div>
+        <div style="font-weight:700;color:#C0001A;margin-bottom:4px">Veritabanı</div>
+        <div style="font-size:12px;color:#888">Gerçekleşen işlemler, müşteri verileri</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;padding:16px;background:#e8f5e9;border-radius:8px">
+      <div style="font-size:20px;margin-bottom:4px">📊</div>
+      <div style="font-weight:700;color:#2e7d32">Birleşik Excel Raporu</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Hedef vs Gerçekleşen analizi tek dosyada</div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px">Test için örnek CSV indir:</div>
+      <button class="btn btn-gri btn-kucuk" onclick="ornekCsvIndir()">⬇ Örnek CSV İndir</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.ornek-soru {
+  background:#fff5f5;border:1px solid #ffcdd2;
+  color:#C0001A;padding:6px 12px;border-radius:20px;
+  font-size:12px;cursor:pointer;transition:all 0.2s;
+}
+.ornek-soru:hover { background:#C0001A;color:white; }
+</style>
+
+    <!-- DASHBOARD SAYFASI -->
+<div class="sayfa" id="sayfa-dashboard">
+  <div class="stat-grid" style="grid-template-columns: repeat(4,1fr)">
+    <div class="stat-kart">
+      <div class="stat-sayi" id="d-musteri">-</div>
+      <div class="stat-etiket">Toplam Müşteri</div>
+    </div>
+    <div class="stat-kart" style="border-left-color:#2e7d32">
+      <div class="stat-sayi" style="color:#2e7d32" id="d-islem">-</div>
+      <div class="stat-etiket">Tamamlanan İşlem</div>
+    </div>
+    <div class="stat-kart" style="border-left-color:#1565c0">
+      <div class="stat-sayi" style="color:#1565c0" id="d-hacim">-</div>
+      <div class="stat-etiket">İşlem Hacmi (M₺)</div>
+    </div>
+    <div class="stat-kart" style="border-left-color:#e65100">
+      <div class="stat-sayi" style="color:#e65100" id="d-kredi">-</div>
+      <div class="stat-etiket">Onaylanan Kredi</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+    <div class="kart">
+      <div class="kart-baslik">📈 Aylık İşlem Hacmi</div>
+      <canvas id="aylik-chart" height="200"></canvas>
+    </div>
+    <div class="kart">
+      <div class="kart-baslik">🥧 İşlem Tipi Dağılımı</div>
+      <canvas id="islem-chart" height="200"></canvas>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="kart">
+      <div class="kart-baslik">🗺️ Bölge Bazlı Müşteri</div>
+      <canvas id="bolge-chart" height="200"></canvas>
+    </div>
+    <div class="kart">
+      <div class="kart-baslik">✅ Kredi Başvuru Durumu</div>
+      <canvas id="kredi-chart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ŞABLONLAR SAYFASI -->
+<div class="sayfa" id="sayfa-sablonlar">
+  <div class="kart">
+    <div class="kart-baslik">📋 Rapor Şablonları</div>
+    <p style="color:#888;font-size:13px;margin-bottom:20px">
+      Hazır şablonları tek tıkla Yeni Rapor formuna aktar veya hemen çalıştır.
+    </p>
+    <div id="sablon-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
+  </div>
+
+  <div class="kart">
+    <div class="kart-baslik">➕ Yeni Şablon Kaydet</div>
+    <div class="form-grid">
+      <div class="form-grup">
+        <label>Şablon Adı</label>
+        <input type="text" id="s-ad" placeholder="Haftalık Özet Raporu"/>
+      </div>
+      <div class="form-grup">
+        <label>Kategori</label>
+        <select id="s-kategori">
+          <option>Genel</option>
+          <option>Şube</option>
+          <option>İşlem</option>
+          <option>Kredi</option>
+          <option>Müşteri</option>
+          <option>Döviz</option>
+        </select>
+      </div>
+      <div class="form-grup tam">
+        <label>Açıklama</label>
+        <input type="text" id="s-aciklama" placeholder="Bu şablon ne işe yarıyor?"/>
+      </div>
+      <div class="form-grup tam">
+        <label>SQL Sorgusu</label>
+        <textarea id="s-sql" placeholder="SELECT ..."></textarea>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn btn-kirmizi" onclick="sablonKaydet()">💾 Şablonu Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANELİ -->
+<div class="sayfa" id="sayfa-admin">
+  <div class="kart">
+    <div class="kart-baslik">👑 Kullanıcı Yönetimi</div>
+    <div class="tablo-sarici" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Kullanıcı Adı</th>
+            <th>Rol</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="kullanici-tablosu">
+          <tr><td colspan="4" class="bos-mesaj">Yükleniyor...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="border-top:2px solid #f5f5f5;padding-top:20px">
+      <div style="font-size:14px;font-weight:700;color:#C0001A;margin-bottom:16px">➕ Yeni Kullanıcı Ekle</div>
+      <div class="form-grid">
+        <div class="form-grup">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="k-ad" placeholder="kullanici_adi"/>
+        </div>
+        <div class="form-grup">
+          <label>Şifre</label>
+          <input type="password" id="k-sifre" placeholder="••••••••"/>
+        </div>
+        <div class="form-grup">
+          <label>Rol</label>
+          <select id="k-rol">
+            <option value="user">Kullanıcı</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-kirmizi" style="margin-top:16px" onclick="kullaniciEkle()">
+        ➕ Kullanıcı Ekle
+      </button>
+    </div>
+  </div>
+
+  <div class="kart">
+    <div class="kart-baslik">🔑 Şifre Değiştir</div>
+    <div class="form-grid">
+      <div class="form-grup">
+        <label>Kullanıcı ID</label>
+        <input type="number" id="sifre-uid" placeholder="1"/>
+      </div>
+      <div class="form-grup">
+        <label>Yeni Şifre</label>
+        <input type="password" id="sifre-yeni" placeholder="••••••••"/>
+      </div>
+    </div>
+    <button class="btn btn-gri" style="margin-top:16px" onclick="sifreDegistir()">
+      🔑 Şifreyi Güncelle
+    </button>
+  </div>
+</div>
+<!-- KARŞILAŞTIRMA SAYFASI -->
+<div class="sayfa" id="sayfa-karsilastir">
+  <div class="kart">
+    <div class="kart-baslik">⚖️ Dönemsel Rapor Karşılaştırma</div>
+    <p style="color:#888;font-size:13px;margin-bottom:20px">
+      Aynı sorguyu iki farklı dönem için çalıştırıp sonuçları yan yana karşılaştırın.
+      SQL içinde <code style="background:#f5f5f5;padding:2px 6px;border-radius:4px">{BASLANGIC}</code> ve 
+      <code style="background:#f5f5f5;padding:2px 6px;border-radius:4px">{BITIS}</code> değişkenlerini kullanın.
+    </p>
+
+    <div class="form-grid">
+      <div class="form-grup tam">
+        <label>SQL Sorgusu</label>
+        <textarea id="k-sql" placeholder="SELECT s.sube_adi, COUNT(i.id) as islem_adedi, ROUND(SUM(i.tutar)::numeric,2) as toplam&#10;FROM islemler i JOIN subeler s ON i.sube_id = s.id&#10;WHERE i.tarih BETWEEN '{BASLANGIC}' AND '{BITIS}'&#10;AND i.durum = 'Tamamlandı'&#10;GROUP BY s.sube_adi ORDER BY toplam DESC"></textarea>
+      </div>
+
+      <div class="form-grup">
+        <label>📅 Dönem 1 Başlangıç</label>
+        <input type="date" id="k-d1-bas"/>
+      </div>
+      <div class="form-grup">
+        <label>📅 Dönem 1 Bitiş</label>
+        <input type="date" id="k-d1-bit"/>
+      </div>
+      <div class="form-grup">
+        <label>📅 Dönem 2 Başlangıç</label>
+        <input type="date" id="k-d2-bas"/>
+      </div>
+      <div class="form-grup">
+        <label>📅 Dönem 2 Bitiş</label>
+        <input type="date" id="k-d2-bit"/>
+      </div>
+      <div class="form-grup">
+        <label>Karşılaştırma Kolonu</label>
+        <input type="text" id="k-kolon2" placeholder="sube_adi"/>
+        <div style="font-size:12px;color:#888;margin-top:4px">İki dönemi eşleştirmek için kullanılacak kolon</div>
+      </div>
+    </div>
+
+    <!-- Hazır şablonlar -->
+    <div style="margin:16px 0">
+      <div style="font-size:12px;color:#888;font-weight:600;margin-bottom:8px">💡 HAZIR KARŞILAŞTIRMA ŞEMAları</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="ornek-soru" onclick="karsilastirmaOrnekDoldur('sube')">🏦 Şube Performansı</span>
+        <span class="ornek-soru" onclick="karsilastirmaOrnekDoldur('islem')">💳 İşlem Tipi Analizi</span>
+        <span class="ornek-soru" onclick="karsilastirmaOrnekDoldur('kredi')">📋 Kredi Karşılaştırması</span>
+      </div>
+    </div>
+
+    <button class="btn btn-kirmizi" onclick="karsilastirmaYap()">⚖️ Karşılaştır</button>
+  </div>
+
+  <!-- SONUÇ -->
+  <div class="kart" id="k-sonuc-alan" style="display:none">
+    <div class="kart-baslik">📊 Karşılaştırma Sonucu</div>
+
+    <!-- Özet istatistikler -->
+    <div id="k-ozet" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px"></div>
+
+    <!-- Grafik -->
+    <canvas id="karsilastirma-chart" style="margin-bottom:20px;max-height:300px"></canvas>
+
+    <!-- Tablo -->
+    <div class="tablo-sarici">
+      <table id="k-tablo">
+        <thead id="k-thead"></thead>
+        <tbody id="k-tbody"></tbody>
+      </table>
+    </div>
+
+    <button class="btn btn-gri btn-kucuk" style="margin-top:16px" onclick="karsilastirmaExcel()">
+      ⬇ Excel Olarak İndir
+    </button>
+  </div>
+</div>
+<!-- CANLI DASHBOARD -->
+<div class="sayfa" id="sayfa-canli">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="ws-durum-nokta" style="width:10px;height:10px;border-radius:50%;background:#ccc"></div>
+      <span id="ws-durum-yazi" style="font-size:13px;color:#888">Bağlanıyor...</span>
+    </div>
+    <div style="font-size:12px;color:#888">Son güncelleme: <span id="ws-zaman">-</span></div>
+  </div>
+
+  <!-- CANLI SAYAÇLAR -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+    <div class="kart" style="border-left:4px solid #C0001A;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#C0001A" id="ws-son1saat">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Son 1 Saatteki İşlem</div>
+      <div style="font-size:11px;color:#C0001A;margin-top:4px">🔴 CANLI</div>
+    </div>
+    <div class="kart" style="border-left:4px solid #2e7d32;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#2e7d32" id="ws-bugun">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Bugünkü İşlem</div>
+      <div style="font-size:11px;color:#2e7d32;margin-top:4px">📅 Bugün</div>
+    </div>
+    <div class="kart" style="border-left:4px solid #1565c0;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#1565c0" id="ws-hacim">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Bugünkü Hacim (₺)</div>
+      <div style="font-size:11px;color:#1565c0;margin-top:4px">💰 Toplam</div>
+    </div>
+    <div class="kart" style="border-left:4px solid #e65100;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#e65100" id="ws-bekleyen">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Bekleyen İşlem</div>
+      <div style="font-size:11px;color:#e65100;margin-top:4px">⏳ Beklemede</div>
+    </div>
+    <div class="kart" style="border-left:4px solid #6a1b9a;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#6a1b9a" id="ws-kredi">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Bugünkü Kredi Başvurusu</div>
+      <div style="font-size:11px;color:#6a1b9a;margin-top:4px">🏦 Kredi</div>
+    </div>
+    <div class="kart" style="border-left:4px solid #00838f;padding:20px;margin:0">
+      <div style="font-size:28px;font-weight:700;color:#00838f" id="ws-musteri">-</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Bugünkü Yeni Müşteri</div>
+      <div style="font-size:11px;color:#00838f;margin-top:4px">👤 Yeni</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Saatlik trend -->
+    <div class="kart">
+      <div class="kart-baslik">📈 Saatlik İşlem Trendi (Canlı)</div>
+      <canvas id="ws-trend-chart" height="200"></canvas>
+    </div>
+
+    <!-- Son işlemler -->
+    <div class="kart">
+      <div class="kart-baslik">⚡ Son İşlemler (Canlı)</div>
+      <table style="width:100%;font-size:13px;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px;border-bottom:2px solid #eee;font-size:11px;color:#888">SAAT</th>
+            <th style="text-align:left;padding:8px;border-bottom:2px solid #eee;font-size:11px;color:#888">TİP</th>
+            <th style="text-align:left;padding:8px;border-bottom:2px solid #eee;font-size:11px;color:#888">TUTAR</th>
+            <th style="text-align:left;padding:8px;border-bottom:2px solid #eee;font-size:11px;color:#888">DURUM</th>
+          </tr>
+        </thead>
+        <tbody id="ws-son-islemler"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AI AGENT SAYFASI -->
+<div class="sayfa" id="sayfa-agent">
+  <div class="kart">
+    <div class="kart-baslik">🤖 Otonom AI Rapor Agenti</div>
+    <p style="color:#888;font-size:13px;margin-bottom:20px">
+      Tek cümleyle isteğinizi yazın. Agent SQL üretir, veriyi çeker, AI ile analiz eder, 
+      PDF oluşturur ve mailinize gönderir.
+    </p>
+
+    <div class="form-grup" style="margin-bottom:16px">
+      <label>İsteğiniz</label>
+      <textarea id="agent-istek" style="min-height:100px"
+                placeholder="Örn: Geçen ay en kötü performans gösteren 5 şubeyi analiz et, neden düşük performans gösterdiklerini açıkla"></textarea>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-grup">
+        <label>Rapor E-postası</label>
+        <input type="email" id="agent-email" placeholder="rapor@ziraatteknoloji.com.tr"/>
+      </div>
+      <div class="form-grup">
+        <label>Otomatik Zamanlama (İsteğe Bağlı)</label>
+        <input type="text" id="agent-cron" placeholder="0 9 * * 1 (boş bırakılabilir)"/>
+      </div>
+    </div>
+
+    <!-- Örnek istekler -->
+    <div style="margin:16px 0">
+      <div style="font-size:12px;color:#888;font-weight:600;margin-bottom:8px">💡 ÖRNEK İSTEKLER</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="ornek-soru" onclick="agentOrnekDoldur(this)">En düşük işlem hacmine sahip 5 şubeyi analiz et</span>
+        <span class="ornek-soru" onclick="agentOrnekDoldur(this)">Bu ay reddedilen kredilerin ortak özelliklerini bul</span>
+        <span class="ornek-soru" onclick="agentOrnekDoldur(this)">Döviz işlemlerindeki anomalileri tespit et</span>
+        <span class="ornek-soru" onclick="agentOrnekDoldur(this)">En aktif müşteri segmentini ve işlem alışkanlıklarını raporla</span>
+      </div>
+    </div>
+
+    <button class="btn btn-kirmizi" onclick="agentCalistir()" id="agent-btn"
+            style="font-size:16px;padding:14px 32px">
+      🚀 Agent'ı Başlat
+    </button>
+  </div>
+
+  <!-- PIPELINE GÖRÜNÜMÜ -->
+  <div class="kart" id="agent-pipeline" style="display:none">
+    <div class="kart-baslik">⚙️ Agent Pipeline</div>
+    <div id="agent-adimlar"></div>
+  </div>
+
+  <!-- SONUÇ -->
+  <div class="kart" id="agent-sonuc-alan" style="display:none">
+    <div class="kart-baslik">✅ Agent Tamamlandı</div>
+
+    <div style="background:#1e1e1e;border-radius:8px;padding:16px;margin-bottom:16px">
+      <div style="font-size:12px;color:#888;margin-bottom:6px">🧠 AI ANALİZİ</div>
+      <div id="agent-yorum" style="color:#e0e0e0;font-size:13px;line-height:1.8;white-space:pre-wrap"></div>
+    </div>
+
+    <div style="background:#1e1e1e;border-radius:8px;padding:16px;margin-bottom:16px">
+      <div style="font-size:12px;color:#888;margin-bottom:6px">📝 ÜRETİLEN SQL</div>
+      <pre id="agent-sql" style="color:#4ec9b0;font-size:12px;white-space:pre-wrap;margin:0"></pre>
+    </div>
+
+    <div style="background:#e8f5e9;border-radius:8px;padding:16px">
+      <div style="color:#2e7d32;font-weight:700">
+        ✅ Rapor hazırlandı ve mailinize gönderildi!
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<div id="bildirim"></div>
+
+<script>
+    const DILLER = {
+  TR: {
+    gorevler: "📋 Görevler", yeniRapor: "➕ Yeni Rapor", gecmis: "📜 Çalışma Geçmişi",
+    dashboard: "📊 Dashboard", anomali: "🚨 Anomali İzleme", akilli: "🤖 Akıllı Sorgu",
+    cokKaynakli: "🔗 Çok Kaynaklı", sablonlar: "📋 Şablonlar", admin: "👑 Admin",
+    raporAdi: "Rapor Adı", format: "Çıktı Formatı", email: "E-posta",
+    cc: "CC (İsteğe Bağlı)", sql: "SQL Sorgusu", zamanlama: "Zamanlama (Cron)",
+    kaydet: "📅 Görevi Kaydet", calistir: "▶ Çalıştır", duraklat: "⏸ Duraklat",
+    aktifEt: "▶ Aktif Et", indir: "⬇ İndir", sil: "🗑", aktif: "● Aktif", pasif: "○ Pasif",
+    yorumUret: "🧠 Yorum Üret", sorgula: "🔍 Sorgula", giris: "Giriş Yap",
+    cikis: "⬅ Çıkış", hosgeldin: "Raporlama & İş Zekası Birimi",
+    ornekSorular: "💡 ÖRNEK SORULAR", uretilenSql: "ÜRETİLEN SQL",
+    sonuc: "SORGU SONUCU", kayitBulundu: "kayıt bulundu",
+    aiYorum: "AI Rapor Yorumu", analizEd: "⏳ Analiz ediliyor...",
+    yeniKural: "🚨 Yeni Anomali Kuralı", kuralKaydet: "🚨 Kuralı Kaydet",
+    birlestirindir: "🔗 Birleştir ve İndir", ornekCsv: "⬇ Örnek CSV İndir",
+    yeniSablon: "➕ Yeni Şablon Kaydet", sablonaKaydet: "💾 Şablonu Kaydet",
+    formaAktar: "📋 Forma Aktar", onizle: "🔍 Önizle",
+    kullaniciYonetimi: "👑 Kullanıcı Yönetimi", kullaniciEkle: "➕ Kullanıcı Ekle",
+    sifreDegistir: "🔑 Şifreyi Güncelle",
+    karsilastir: "⚖️ Karşılaştır",
+    donem1: "📅 Dönem 1 Başlangıç", donem1bit: "📅 Dönem 1 Bitiş",
+    donem2: "📅 Dönem 2 Başlangıç", donem2bit: "📅 Dönem 2 Bitiş",
+    karsilastirBtn: "⚖️ Karşılaştır", excelIndir: "⬇ Excel Olarak İndir",
+    canli: "📡 Canlı",
+  },
+  EN: {
+    gorevler: "📋 Tasks", yeniRapor: "➕ New Report", gecmis: "📜 Run History",
+    dashboard: "📊 Dashboard", anomali: "🚨 Anomaly Monitor", akilli: "🤖 Smart Query",
+    cokKaynakli: "🔗 Multi-Source", sablonlar: "📋 Templates", admin: "👑 Admin",
+    raporAdi: "Report Name", format: "Output Format", email: "E-mail",
+    cc: "CC (Optional)", sql: "SQL Query", zamanlama: "Schedule (Cron)",
+    kaydet: "📅 Save Task", calistir: "▶ Run", duraklat: "⏸ Pause",
+    aktifEt: "▶ Activate", indir: "⬇ Download", sil: "🗑", aktif: "● Active", pasif: "○ Passive",
+    yorumUret: "🧠 Generate Insight", sorgula: "🔍 Query", giris: "Sign In",
+    cikis: "⬅ Sign Out", hosgeldin: "Reporting & Business Intelligence",
+    ornekSorular: "💡 EXAMPLE QUESTIONS", uretilenSql: "GENERATED SQL",
+    sonuc: "QUERY RESULT", kayitBulundu: "records found",
+    aiYorum: "AI Report Insight", analizEd: "⏳ Analyzing...",
+    yeniKural: "🚨 New Anomaly Rule", kuralKaydet: "🚨 Save Rule",
+    birlestirindir: "🔗 Merge & Download", ornekCsv: "⬇ Download Sample CSV",
+    yeniSablon: "➕ Save New Template", sablonaKaydet: "💾 Save Template",
+    formaAktar: "📋 Use in Form", onizle: "🔍 Preview",
+    kullaniciYonetimi: "👑 User Management", kullaniciEkle: "➕ Add User",
+    sifreDegistir: "🔑 Update Password",
+    karsilastir: "⚖️ Compare",
+    donem1: "📅 Period 1 Start", donem1bit: "📅 Period 1 End",
+    donem2: "📅 Period 2 Start", donem2bit: "📅 Period 2 End",
+    karsilastirBtn: "⚖️ Compare", excelIndir: "⬇ Download Excel",
+    canli: "📡 Live",
+  }
+};
+
+let mevcutDil = localStorage.getItem("dil") || "TR";
+function dilDegistir() {
+    mevcutDil = mevcutDil === "TR" ? "EN" : "TR";
+    localStorage.setItem("dil", mevcutDil);
+    dilUygula();
+}
+
+function dilUygula() {
+    const d = DILLER[mevcutDil];
+    const btn = document.getElementById("dil-btn");
+    btn.textContent = mevcutDil === "TR" ? "🌐 EN" : "🌐 TR";
+
+    document.querySelector(".header-alt").textContent = d.hosgeldin;
+
+    const sekmeler = document.querySelectorAll(".sekme");
+const sekmeMetinleri = [
+    d.gorevler, d.yeniRapor, d.gecmis, d.dashboard,
+    d.anomali, d.akilli, d.cokKaynakli, d.sablonlar,
+    null, d.karsilastir, d.canli
+];
+sekmeler.forEach((s, i) => {
+    if (sekmeMetinleri[i]) s.textContent = sekmeMetinleri[i];
+});
+
+    document.querySelector(".cikis-btn").textContent = d.cikis;
+
+    const aiBtn = document.getElementById("ai-yorum-btn");
+    if (aiBtn && !aiBtn.disabled) aiBtn.textContent = d.yorumUret;
+
+    // Karşılaştırma sekmesi
+const sekmeTumler = document.querySelectorAll(".sekme");
+sekmeTumler.forEach(s => {
+    if (s.textContent.includes("Karşılaştır") || s.textContent.includes("Compare"))
+        s.textContent = d.karsilastir;
+});
+
+// Karşılaştırma butonları
+document.querySelectorAll("button").forEach(b => {
+    if (b.textContent.includes("Karşılaştır") || b.textContent.includes("Compare"))
+        b.textContent = d.karsilastirBtn;
+    if (b.textContent.includes("Excel Olarak İndir") || b.textContent.includes("Download Excel"))
+        b.textContent = d.excelIndir;
+});
+}
+
+  const API = "http://localhost:8000";
+  let token = localStorage.getItem("token");
+async function anomalileriYukle() {
+    const res = await fetch(`${API}/anomaliler`, { headers: authHeaders() });
+    const liste = await res.json();
+    const tbody = document.getElementById("anomali-tablosu");
+    const operatorEtiket = { gt:">", lt:"<", gte:">=", lte:"<=", eq:"=" };
+    if (liste.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="bos-mesaj">Henüz kural yok</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = liste.map(k => `
+        <tr>
+            <td><strong>${k.ad}</strong></td>
+            <td><span class="badge badge-kirmizi">${operatorEtiket[k.operator] || k.operator}</span></td>
+            <td>${parseFloat(k.esik_deger).toLocaleString('tr-TR')}</td>
+            <td>Her ${k.kontrol_siklik} dk</td>
+            <td>${k.email}</td>
+            <td>
+                <div class="buton-grup">
+                    <button class="btn btn-yesil btn-kucuk" onclick="anomaliTest(${k.id})">▶ Test Et</button>
+                    <button class="btn btn-kucuk" style="background:#ffebee;color:#c0001a" onclick="anomaliSil(${k.id})">🗑</button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+let mevcutKullanici = null;
+
+async function kullaniciBilgisiYukle() {
+    const res = await fetch(`${API}/ben`, { headers: authHeaders() });
+    if (!res.ok) return;
+    mevcutKullanici = await res.json();
+    document.getElementById("header-kullanici").textContent = mevcutKullanici.ad;
+    document.getElementById("header-rol").textContent =
+        mevcutKullanici.rol === "admin" ? "👑 Admin" : "👤 Kullanıcı";
+
+    // Admin sekmesini göster
+    if (mevcutKullanici.rol === "admin") {
+        document.getElementById("admin-sekme").style.display = "block";
+    }
+}
+
+async function agentCalistir() {
+    const istek = document.getElementById("agent-istek").value.trim();
+    const email = document.getElementById("agent-email").value.trim();
+    const cron = document.getElementById("agent-cron").value.trim() || null;
+
+    if (!istek || !email) {
+        bildirimGoster("⚠️ İstek ve e-posta zorunlu!", "#e67e22"); return;
+    }
+
+    // Pipeline görünümünü başlat
+    document.getElementById("agent-pipeline").style.display = "block";
+    document.getElementById("agent-sonuc-alan").style.display = "none";
+    document.getElementById("agent-btn").disabled = true;
+    document.getElementById("agent-btn").textContent = "⏳ Agent çalışıyor...";
+
+    const adimIsimleri = [
+        "İstek analiz ediliyor",
+        "SQL üretiliyor",
+        "Veri çekiliyor",
+        "AI analiz yapıyor",
+        "PDF oluşturuluyor",
+        "Mail gönderiliyor",
+        cron ? "Zamanlama kaydediliyor" : null
+    ].filter(Boolean);
+
+    document.getElementById("agent-adimlar").innerHTML = adimIsimleri.map((ad, i) => `
+        <div id="agent-adim-${i+1}" style="display:flex;align-items:center;gap:12px;
+             padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#f5f5f5">
+            <div id="agent-adim-ikon-${i+1}" style="font-size:18px">⏳</div>
+            <div>
+                <div style="font-weight:600;font-size:14px">Adım ${i+1}</div>
+                <div style="color:#888;font-size:12px">${ad}</div>
+            </div>
+        </div>
+    `).join("");
+
+    // API çağrısı
+    const res = await fetch(`${API}/agent`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ istek, email, cron }),
+    });
+
+    const sonuc = await res.json();
+
+    // Adımları güncelle
+    if (sonuc.adimlar) {
+        sonuc.adimlar.forEach(a => {
+            const el = document.getElementById(`agent-adim-${a.adim}`);
+            const ikon = document.getElementById(`agent-adim-ikon-${a.adim}`);
+            if (el && ikon) {
+                ikon.textContent = a.durum === "tamam" ? "✅" : a.durum === "hata" ? "❌" : "⏳";
+                el.style.background = a.durum === "tamam" ? "#e8f5e9" :
+                                      a.durum === "hata" ? "#ffebee" : "#f5f5f5";
+                el.querySelector("div > div:last-child").textContent = a.mesaj;
+            }
+        });
+    }
+
+    if (sonuc.basarili) {
+        document.getElementById("agent-sonuc-alan").style.display = "block";
+        document.getElementById("agent-yorum").textContent = sonuc.ai_yorumu;
+        document.getElementById("agent-sql").textContent = sonuc.sql;
+        bildirimGoster("✅ Agent tamamlandı, mail gönderildi!", "#2e7d32");
+    } else {
+        bildirimGoster("❌ Agent hatası: " + sonuc.hata, "#c0001a");
+    }
+        document.getElementById("agent-btn").disabled = false;
+        document.getElementById("agent-btn").textContent = "🚀 Agent'ı Başlat";
+}
+
+function agentOrnekDoldur(el) {
+    document.getElementById("agent-istek").value = el.textContent;
+}
+
+async function kullanicilariYukle() {
+    const res = await fetch(`${API}/kullanicilar`, { headers: authHeaders() });
+    if (!res.ok) return;
+    const liste = await res.json();
+    const tbody = document.getElementById("kullanici-tablosu");
+    tbody.innerHTML = liste.map(k => `
+        <tr>
+            <td>${k.id}</td>
+            <td><strong>${k.ad}</strong></td>
+            <td>
+                <span class="badge ${k.rol === 'admin' ? 'badge-kirmizi' : 'badge-mavi'}">
+                    ${k.rol === 'admin' ? '👑 Admin' : '👤 Kullanıcı'}
+                </span>
+            </td>
+            <td>
+                ${k.ad !== 'admin' ? `
+                <button class="btn btn-kucuk" style="background:#ffebee;color:#c0001a"
+                        onclick="kullaniciSil(${k.id}, '${k.ad}')">🗑 Sil</button>
+                ` : '<span style="color:#ccc;font-size:12px">Silinemez</span>'}
+            </td>
+        </tr>
+    `).join("");
+}
+
+async function kullaniciEkle() {
+    const veri = {
+        ad: document.getElementById("k-ad").value,
+        sifre: document.getElementById("k-sifre").value,
+        rol: document.getElementById("k-rol").value,
+    };
+    if (!veri.ad || !veri.sifre) {
+        bildirimGoster("⚠️ Ad ve şifre zorunlu!", "#e67e22"); return;
+    }
+    const res = await fetch(`${API}/kullanicilar`, {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(veri),
+    });
+    if (res.ok) {
+        bildirimGoster("✅ Kullanıcı eklendi!");
+        document.getElementById("k-ad").value = "";
+        document.getElementById("k-sifre").value = "";
+        kullanicilariYukle();
+    } else {
+        const hata = await res.json();
+        bildirimGoster("❌ " + hata.detail, "#c0001a");
+    }
+}
+
+let karsilastirmaVerisi = null;
+
+function karsilastirmaOrnekDoldur(tip) {
+    const bugun = new Date();
+    const bugunStr = bugun.toISOString().split('T')[0];
+    
+    const gecenAyBas = new Date(bugun.getFullYear(), bugun.getMonth()-1, 1).toISOString().split('T')[0];
+    const gecenAyBit = new Date(bugun.getFullYear(), bugun.getMonth(), 0).toISOString().split('T')[0];
+    const buAyBas = new Date(bugun.getFullYear(), bugun.getMonth(), 1).toISOString().split('T')[0];
+
+    document.getElementById("k-d1-bas").value = gecenAyBas;
+    document.getElementById("k-d1-bit").value = gecenAyBit;
+    document.getElementById("k-d2-bas").value = buAyBas;
+    document.getElementById("k-d2-bit").value = bugunStr;
+
+    const sablonlar = {
+        sube: {
+            sql: `SELECT s.sube_adi, COUNT(i.id) as islem_adedi, ROUND(SUM(i.tutar)::numeric,2) as toplam_tutar\nFROM islemler i JOIN subeler s ON i.sube_id = s.id\nWHERE i.tarih BETWEEN '{BASLANGIC}' AND '{BITIS}'\nAND i.durum = 'Tamamlandı'\nGROUP BY s.sube_adi ORDER BY toplam_tutar DESC`,
+            kolon: "sube_adi"
+        },
+        islem: {
+            sql: `SELECT islem_tipi, COUNT(*) as adet, ROUND(SUM(tutar)::numeric,2) as toplam\nFROM islemler\nWHERE tarih BETWEEN '{BASLANGIC}' AND '{BITIS}'\nAND durum = 'Tamamlandı'\nGROUP BY islem_tipi ORDER BY toplam DESC`,
+            kolon: "islem_tipi"
+        },
+        kredi: {
+            sql: `SELECT kredi_turu, COUNT(*) as basvuru, ROUND(SUM(talep_tutari)::numeric,2) as toplam_talep, ROUND(SUM(onaylanan_tutar)::numeric,2) as toplam_onay\nFROM kredi_basvurulari\nWHERE basvuru_tarihi BETWEEN '{BASLANGIC}' AND '{BITIS}'\nGROUP BY kredi_turu ORDER BY toplam_talep DESC`,
+            kolon: "kredi_turu"
+        }
+    };
+
+    document.getElementById("k-sql").value = sablonlar[tip].sql;
+    document.getElementById("k-kolon2").value = sablonlar[tip].kolon;
+    bildirimGoster("💡 Şablon dolduruldu, Karşılaştır'a basın!", "#1565c0");
+}
+
+async function karsilastirmaYap() {
+    const veri = {
+        sql: document.getElementById("k-sql").value.trim(),
+        donem1_baslangic: document.getElementById("k-d1-bas").value,
+        donem1_bitis: document.getElementById("k-d1-bit").value,
+        donem2_baslangic: document.getElementById("k-d2-bas").value,
+        donem2_bitis: document.getElementById("k-d2-bit").value,
+        karsilastir_kolonu: document.getElementById("k-kolon2").value.trim(),
+    };
+
+    if (!veri.sql || !veri.donem1_baslangic || !veri.donem2_baslangic) {
+        bildirimGoster("⚠️ Tüm alanları doldurun!", "#e67e22"); return;
+    }
+
+    bildirimGoster("⏳ Karşılaştırma yapılıyor...", "#e67e22");
+
+    const res = await fetch(`${API}/karsilastir`, {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify(veri),
+    });
+
+    if (!res.ok) {
+        const hata = await res.json();
+        bildirimGoster("❌ " + hata.detail, "#c0001a"); return;
+    }
+
+    karsilastirmaVerisi = await res.json();
+    karsilastirmayiGoster(karsilastirmaVerisi);
+    bildirimGoster("✅ Karşılaştırma tamamlandı!", "#2e7d32");
+}
+
+function karsilastirmayiGoster(veri) {
+    document.getElementById("k-sonuc-alan").style.display = "block";
+
+    const d1 = veri.donem1_label;
+    const d2 = veri.donem2_label;
+    const kolonlar = veri.kolonlar;
+    const liste = veri.karsilastirma;
+
+    // Özet
+    document.getElementById("k-ozet").innerHTML = `
+        <div style="background:#fff5f5;border-left:4px solid #C0001A;border-radius:8px;padding:16px">
+            <div style="font-size:12px;color:#888;margin-bottom:4px">📅 DÖNEM 1</div>
+            <div style="font-weight:700;color:#C0001A">${d1}</div>
+            <div style="font-size:13px;color:#555;margin-top:4px">${liste.filter(r => r.donem1[0] !== null).length} kayıt</div>
+        </div>
+        <div style="background:#f1f8e9;border-left:4px solid #2e7d32;border-radius:8px;padding:16px">
+            <div style="font-size:12px;color:#888;margin-bottom:4px">📅 DÖNEM 2</div>
+            <div style="font-weight:700;color:#2e7d32">${d2}</div>
+            <div style="font-size:13px;color:#555;margin-top:4px">${liste.filter(r => r.donem2[0] !== null).length} kayıt</div>
+        </div>
+    `;
+
+    // Grafik — sayısal kolonları bul
+    const sayisalIdx = kolonlar.findIndex((k, i) => i > 0 && liste[0] && !isNaN(parseFloat(liste[0].donem1[i])));
+    if (sayisalIdx > 0) {
+        const labels = liste.slice(0, 10).map(r => r.anahtar);
+        const data1 = liste.slice(0, 10).map(r => parseFloat(r.donem1[sayisalIdx]) || 0);
+        const data2 = liste.slice(0, 10).map(r => parseFloat(r.donem2[sayisalIdx]) || 0);
+
+        yenidenCiz("karsilastirma-chart", "bar", {
+            labels,
+            datasets: [
+                { label: "Dönem 1", data: data1, backgroundColor: "#C0001A99", borderColor: "#C0001A", borderWidth: 2, borderRadius: 4 },
+                { label: "Dönem 2", data: data2, backgroundColor: "#2e7d3299", borderColor: "#2e7d32", borderWidth: 2, borderRadius: 4 },
+            ]
+        }, { plugins: { legend: { position: "top" } } });
+    }
+
+    // Tablo
+    document.getElementById("k-thead").innerHTML = `
+        <tr>
+            <th>${kolonlar[0]}</th>
+            ${kolonlar.slice(1).map(k => `<th>📅D1 ${k}</th><th>📅D2 ${k}</th><th>📈 Değişim</th>`).join("")}
+        </tr>
+    `;
+
+    document.getElementById("k-tbody").innerHTML = liste.map(r => `
+        <tr>
+            <td><strong>${r.anahtar}</strong></td>
+            ${kolonlar.slice(1).map((k, i) => {
+                const idx = i + 1;
+                const v1 = parseFloat(r.donem1[idx]);
+                const v2 = parseFloat(r.donem2[idx]);
+                const degisim = !isNaN(v1) && !isNaN(v2) && v1 !== 0
+                    ? ((v2 - v1) / v1 * 100).toFixed(1)
+                    : null;
+                const renk = degisim > 0 ? "#2e7d32" : degisim < 0 ? "#C0001A" : "#888";
+                const ok = degisim > 0 ? "▲" : degisim < 0 ? "▼" : "—";
+                return `
+                    <td>${r.donem1[idx] !== null ? r.donem1[idx] : '-'}</td>
+                    <td>${r.donem2[idx] !== null ? r.donem2[idx] : '-'}</td>
+                    <td style="color:${renk};font-weight:600">
+                        ${degisim !== null ? `${ok} %${Math.abs(degisim)}` : '-'}
+                    </td>
+                `;
+            }).join("")}
+        </tr>
+    `).join("");
+}
+let ws = null;
+let wsAktif = false;
+
+function canliDashboardBaslat() {
+    if (wsAktif) return;
+    wsAktif = true;
+
+    ws = new WebSocket(`ws://localhost:8000/ws`);
+
+    ws.onopen = () => {
+        document.getElementById("ws-durum-nokta").style.background = "#2e7d32";
+        document.getElementById("ws-durum-yazi").textContent = "Canlı bağlantı aktif";
+        document.getElementById("ws-durum-yazi").style.color = "#2e7d32";
+    };
+
+    ws.onclose = () => {
+        document.getElementById("ws-durum-nokta").style.background = "#ccc";
+        document.getElementById("ws-durum-yazi").textContent = "Bağlantı kesildi";
+        document.getElementById("ws-durum-yazi").style.color = "#888";
+        wsAktif = false;
+        // 3 saniye sonra yeniden bağlan
+        setTimeout(canliDashboardBaslat, 3000);
+    };
+
+    ws.onerror = () => {
+        document.getElementById("ws-durum-nokta").style.background = "#C0001A";
+        document.getElementById("ws-durum-yazi").textContent = "Bağlantı hatası";
+        document.getElementById("ws-durum-yazi").style.color = "#C0001A";
+    };
+
+    ws.onmessage = (event) => {
+        const veri = JSON.parse(event.data);
+        if (veri.tip === "guncelleme") canliVeriGuncelle(veri);
+    };
+}
+
+function canliVeriGuncelle(veri) {
+    document.getElementById("ws-zaman").textContent = veri.zaman;
+
+    // Sayaçlar
+    document.getElementById("ws-son1saat").textContent = veri.ozet.son_1_saat;
+    document.getElementById("ws-bugun").textContent = veri.ozet.bugun;
+    document.getElementById("ws-hacim").textContent =
+        (veri.ozet.bugun_hacim / 1000000).toFixed(2) + "M₺";
+    document.getElementById("ws-bekleyen").textContent = veri.ozet.bekleyen;
+    document.getElementById("ws-kredi").textContent = veri.ozet.bugun_kredi;
+    document.getElementById("ws-musteri").textContent = veri.ozet.bugun_musteri;
+
+    // Bekleyen işlem varsa uyarı
+    if (veri.ozet.bekleyen > 2000) {
+        bildirimGoster(`⚠️ ${veri.ozet.bekleyen} bekleyen işlem var!`, "#e65100");
+    }
+
+    // Saatlik trend grafiği
+    yenidenCiz("ws-trend-chart", "line", {
+        labels: veri.saatlik_trend.map(d => d.saat),
+        datasets: [{
+            label: "İşlem Adedi",
+            data: veri.saatlik_trend.map(d => d.adet),
+            borderColor: "#C0001A",
+            backgroundColor: "#C0001A22",
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: "#C0001A",
+        }]
+    }, {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    });
+
+    // Son işlemler tablosu
+    const durumRenk = {
+        "Tamamlandı": "#2e7d32", "İptal": "#C0001A", "Beklemede": "#e65100"
+    };
+    document.getElementById("ws-son-islemler").innerHTML =
+        veri.son_islemler.map(i => `
+            <tr style="border-bottom:1px solid #f5f5f5">
+                <td style="padding:8px;color:#888;font-size:12px">${i.saat}</td>
+                <td style="padding:8px;font-size:12px">${i.tip}</td>
+                <td style="padding:8px;font-size:12px;font-weight:600">
+                    ${i.tutar.toLocaleString('tr-TR', {maximumFractionDigits:0})}${i.para_birimi === 'TRY' ? '₺' : i.para_birimi}
+                </td>
+                <td style="padding:8px">
+                    <span style="font-size:11px;font-weight:600;color:${durumRenk[i.durum] || '#888'}">
+                        ${i.durum}
+                    </span>
+                </td>
+            </tr>
+        `).join("");
+}
+
+function karsilastirmaExcel() {
+    if (!karsilastirmaVerisi) return;
+    const veri = karsilastirmaVerisi;
+    const satirlar = [
+        ["", ...veri.kolonlar.slice(1).flatMap(k => [`D1-${k}`, `D2-${k}`, "Değişim%"])],
+        ...veri.karsilastirma.map(r => [
+            r.anahtar,
+            ...veri.kolonlar.slice(1).flatMap((k, i) => {
+                const idx = i + 1;
+                const v1 = parseFloat(r.donem1[idx]);
+                const v2 = parseFloat(r.donem2[idx]);
+                const degisim = !isNaN(v1) && !isNaN(v2) && v1 !== 0
+                    ? ((v2 - v1) / v1 * 100).toFixed(1) : "";
+                return [r.donem1[idx] ?? "", r.donem2[idx] ?? "", degisim];
+            })
+        ])
+    ];
+
+    const csv = satirlar.map(r => r.join(",")).join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "karsilastirma_raporu.csv";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    bildirimGoster("✅ Excel indirildi!", "#2e7d32");
+}
+
+async function kullaniciSil(id, ad) {
+    if (!confirm(`"${ad}" kullanıcısını silmek istediğinize emin misiniz?`)) return;
+    await fetch(`${API}/kullanicilar/${id}`, { method: "DELETE", headers: authHeaders() });
+    bildirimGoster("🗑 Kullanıcı silindi", "#757575");
+    kullanicilariYukle();
+}
+
+async function sifreDegistir() {
+    const id = document.getElementById("sifre-uid").value;
+    const sifre = document.getElementById("sifre-yeni").value;
+    if (!id || !sifre) {
+        bildirimGoster("⚠️ ID ve şifre zorunlu!", "#e67e22"); return;
+    }
+    const res = await fetch(`${API}/kullanicilar/${id}/sifre`, {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({ sifre }),
+    });
+    if (res.ok) {
+        bildirimGoster("✅ Şifre güncellendi!");
+        document.getElementById("sifre-yeni").value = "";
+    } else {
+        bildirimGoster("❌ Hata oluştu!", "#c0001a");
+    }
+}
+function gorevStream(id, ad) {
+    bildirimGoster("⬇ İndirme başlıyor...", "#1565c0");
+    const url = `${API}/gorevler/${id}/stream`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("download", `${ad}.csv`);
+
+    // Token'ı header ile gönderemeyiz, geçici workaround
+    fetch(url, { headers: authHeaders() })
+        .then(res => res.blob())
+        .then(blob => {
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            bildirimGoster("✅ İndirme tamamlandı!", "#2e7d32");
+        })
+        .catch(() => bildirimGoster("❌ İndirme hatası!", "#c0001a"));
+}
+
+async function anomaliEkle() {
+    const veri = {
+        ad: document.getElementById("a-ad").value,
+        sql_sorgu: document.getElementById("a-sql").value,
+        operator: document.getElementById("a-operator").value,
+        esik_deger: document.getElementById("a-esik").value,
+        email: document.getElementById("a-email").value,
+        kontrol_siklik: parseInt(document.getElementById("a-siklik").value),
+    };
+    if (!veri.ad || !veri.sql_sorgu || !veri.esik_deger || !veri.email) {
+        bildirimGoster("⚠️ Lütfen tüm alanları doldurun!", "#e67e22"); return;
+    }
+    const res = await fetch(`${API}/anomaliler`, {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(veri),
+    });
+    if (res.ok) {
+        bildirimGoster("✅ Anomali kuralı eklendi!");
+        anomalileriYukle();
+    } else {
+        bildirimGoster("❌ Hata oluştu!", "#c0001a");
+    }
+}
+
+async function anomaliTest(id) {
+    bildirimGoster("⏳ Kontrol çalışıyor...", "#e67e22");
+    const res = await fetch(`${API}/anomaliler/${id}/test`, { method: "POST", headers: authHeaders() });
+    if (res.ok) bildirimGoster("✅ Kontrol tamamlandı, terminali kontrol et!", "#2e7d32");
+}
+
+async function anomaliSil(id) {
+    if (!confirm("Bu kuralı silmek istediğinize emin misiniz?")) return;
+    await fetch(`${API}/anomaliler/${id}`, { method: "DELETE", headers: authHeaders() });
+    bildirimGoster("🗑 Kural silindi", "#757575");
+    anomalileriYukle();
+}
+
+function ornekKuralDoldur(ad, sql, operator, esik, siklik) {
+    document.getElementById("a-ad").value = ad;
+    document.getElementById("a-sql").value = sql;
+    document.getElementById("a-operator").value = operator;
+    document.getElementById("a-esik").value = esik;
+    document.getElementById("a-siklik").value = siklik;
+    bildirimGoster("💡 Form dolduruldu, e-posta ekleyip kaydedin!", "#1565c0");
+}
+  // Sayfa açılınca token varsa direkt uygulamaya geç
+  if (token) goster();
+
+  async function girisYap() {
+    const ad = document.getElementById("kullanici-adi").value;
+    const sifre = document.getElementById("sifre").value;
+    const form = new URLSearchParams();
+    form.append("username", ad);
+    form.append("password", sifre);
+
+    const res = await fetch(`${API}/login`, { method: "POST", body: form });
+    if (res.ok) {
+      const veri = await res.json();
+      token = veri.access_token;
+      localStorage.setItem("token", token);
+      goster();
+    } else {
+      document.getElementById("login-hata").textContent = "❌ Kullanıcı adı veya şifre hatalı";
+    }
+  }
+function goster() {
+    document.getElementById("login-ekrani").style.display = "none";
+    document.getElementById("uygulama").style.display = "block";
+    gorevleriYukle();
+    istatistikleriYukle();
+    kullaniciBilgisiYukle();
+    dilUygula(); // bunu ekle
+}
+
+  function cikisYap() {
+    localStorage.removeItem("token");
+    token = null;
+    document.getElementById("login-ekrani").style.display = "flex";
+    document.getElementById("uygulama").style.display = "none";
+  }
+
+  function sekmeAc(sayfa, el) {
+    document.querySelectorAll(".sekme").forEach(s => s.classList.remove("aktif"));
+    document.querySelectorAll(".sayfa").forEach(s => s.classList.remove("aktif"));
+    el.classList.add("aktif");
+    document.getElementById("sayfa-" + sayfa).classList.add("aktif");
+  }
+
+  function authHeaders() {
+    return { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" };
+  }
+
+  async function istatistikleriYukle() {
+    const [gorevRes, logRes] = await Promise.all([
+      fetch(`${API}/gorevler`, { headers: authHeaders() }),
+      fetch(`${API}/loglar`, { headers: authHeaders() }),
+    ]);
+    const gorevler = await gorevRes.json();
+    const loglar = await logRes.json();
+    document.getElementById("stat-toplam").textContent = gorevler.length;
+    document.getElementById("stat-aktif").textContent = gorevler.filter(g => g.aktif).length;
+    document.getElementById("stat-log").textContent = loglar.length;
+  }
+
+  async function gorevleriYukle() {
+    const res = await fetch(`${API}/gorevler`, { headers: authHeaders() });
+    if (res.status === 401) { cikisYap(); return; }
+    const gorevler = await res.json();
+    const tbody = document.getElementById("gorev-tablosu");
+    if (gorevler.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="bos-mesaj">Henüz görev yok — "Yeni Rapor" sekmesinden ekleyin</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = gorevler.map(g => `
+      <tr>
+        <td>${g.id}</td>
+        <td><strong>${g.ad}</strong></td>
+        <td><span class="badge badge-mavi">${g.format.toUpperCase()}</span></td>
+        <td><code>${g.cron_ifade}</code></td>
+        <td>${g.email}${g.cc_email ? `<br><small style="color:#999">CC: ${g.cc_email}</small>` : ''}</td>
+        <td>
+          <span class="badge ${g.aktif ? 'badge-yesil' : 'badge-gri'}">
+            ${g.aktif ? '● Aktif' : '○ Pasif'}
+          </span>
+        </td>
+        <td>
+<div class="buton-grup">
+    <button class="btn btn-yesil btn-kucuk" onclick="gorevCalistir(${g.id})">▶ Çalıştır</button>
+    <button class="btn btn-gri btn-kucuk" onclick="gorevToggle(${g.id})">
+      ${g.aktif ? '⏸ Duraklat' : '▶ Aktif Et'}
+    </button>
+    <button class="btn btn-kucuk" style="background:#e3f2fd;color:#1565c0" onclick="gorevStream(${g.id}, '${g.ad}')">⬇ İndir</button>
+    <button class="btn btn-kucuk" style="background:#ffebee;color:#c0001a" onclick="gorevSil(${g.id})">🗑</button>
+</div>
+        </td>
+      </tr>
+    `).join("");
+  }
+const kategoriRenk = {
+    "Şube": "#1565c0", "İşlem": "#2e7d32", "Kredi": "#C0001A",
+    "Müşteri": "#6a1b9a", "Döviz": "#e65100", "Genel": "#555"
+};
+
+async function sablonlariYukle() {
+    const res = await fetch(`${API}/sablonlar`, { headers: authHeaders() });
+    const sablonlar = await res.json();
+    const grid = document.getElementById("sablon-grid");
+
+    if (sablonlar.length === 0) {
+        grid.innerHTML = `<div class="bos-mesaj" style="grid-column:1/-1">Henüz şablon yok</div>`;
+        return;
+    }
+
+    grid.innerHTML = sablonlar.map(s => `
+        <div style="background:#fafafa;border:1.5px solid #eee;border-radius:10px;padding:20px;
+                    border-left:4px solid ${kategoriRenk[s.kategori] || '#555'}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+                <div>
+                    <span style="font-size:11px;background:${kategoriRenk[s.kategori]}20;
+                          color:${kategoriRenk[s.kategori]};padding:2px 8px;border-radius:20px;
+                          font-weight:600">${s.kategori}</span>
+                </div>
+                <button onclick="sablonSil(${s.id})" 
+                        style="background:none;border:none;color:#ccc;cursor:pointer;font-size:16px">✕</button>
+            </div>
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">${s.ad}</div>
+            <div style="color:#888;font-size:12px;margin-bottom:12px">${s.aciklama || ''}</div>
+            <pre style="background:#1e1e1e;color:#4ec9b0;padding:10px;border-radius:6px;
+                        font-size:11px;overflow:hidden;max-height:60px;
+                        text-overflow:ellipsis;margin-bottom:12px">${s.sql_sorgu}</pre>
+            <div style="display:flex;gap:8px">
+                <button class="btn btn-kirmizi btn-kucuk" onclick="sablonFormaAktar(${s.id})">
+                    📋 Forma Aktar
+                </button>
+                <button class="btn btn-yesil btn-kucuk" onclick="sablonOnizle(${s.id})">
+                    🔍 Önizle
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+let tumSablonlar = [];
+
+async function sablonFormaAktar(id) {
+    const res = await fetch(`${API}/sablonlar`, { headers: authHeaders() });
+    tumSablonlar = await res.json();
+    const s = tumSablonlar.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById("ad").value = s.ad;
+    document.getElementById("sql_sorgu").value = s.sql_sorgu;
+    document.getElementById("format").value = s.format;
+    sekmeAc("yeni", document.querySelectorAll(".sekme")[1]);
+    bildirimGoster("✅ Şablon forma aktarıldı!", "#2e7d32");
+}
+
+async function sablonOnizle(id) {
+    const res = await fetch(`${API}/sablonlar`, { headers: authHeaders() });
+    tumSablonlar = await res.json();
+    const s = tumSablonlar.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById("nlp-soru").value = "";
+    document.getElementById("sql_sorgu").value = s.sql_sorgu;
+    sekmeAc("nlp", document.querySelectorAll(".sekme")[4]);
+    document.getElementById("nlp-sql-alan").style.display = "block";
+    document.getElementById("nlp-sql-goster").textContent = s.sql_sorgu;
+    sonNlpSql = s.sql_sorgu;
+
+    const onizRes = await fetch(`${API}/onizle`, {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ sql_sorgu: s.sql_sorgu }),
+    });
+    const veri = await onizRes.json();
+    if (onizRes.ok && veri.satirlar.length > 0) {
+        document.getElementById("nlp-sonuc-alan").style.display = "block";
+        document.getElementById("nlp-thead").innerHTML =
+            `<tr>${veri.kolonlar.map(k => `<th>${k}</th>`).join("")}</tr>`;
+        document.getElementById("nlp-tbody").innerHTML =
+            veri.satirlar.map(r => `<tr>${r.map(c => `<td>${c ?? '-'}</td>`).join("")}</tr>`).join("");
+        document.getElementById("nlp-kayit-sayisi").textContent = `İlk ${veri.satirlar.length} satır`;
+    }
+    bildirimGoster("✅ Şablon önizleniyor!", "#1565c0");
+    window._nlpSonucVeri = veri;
+document.getElementById("ai-yorum-alan").style.display = "block";
+document.getElementById("ai-yorum-icerik").style.display = "none";
+}
+
+async function sablonKaydet() {
+    const veri = {
+        ad: document.getElementById("s-ad").value,
+        aciklama: document.getElementById("s-aciklama").value,
+        sql_sorgu: document.getElementById("s-sql").value,
+        kategori: document.getElementById("s-kategori").value,
+    };
+    if (!veri.ad || !veri.sql_sorgu) {
+        bildirimGoster("⚠️ Ad ve SQL zorunlu!", "#e67e22"); return;
+    }
+    const res = await fetch(`${API}/sablonlar`, {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(veri),
+    });
+    if (res.ok) {
+        bildirimGoster("✅ Şablon kaydedildi!");
+        ["s-ad","s-aciklama","s-sql"].forEach(id => document.getElementById(id).value = "");
+        sablonlariYukle();
+    }
+}
+
+async function sablonSil(id) {
+    if (!confirm("Şablonu silmek istediğinize emin misiniz?")) return;
+    await fetch(`${API}/sablonlar/${id}`, { method: "DELETE", headers: authHeaders() });
+    bildirimGoster("🗑 Şablon silindi", "#757575");
+    sablonlariYukle();
+}
+  async function gorevEkle() {
+    const veri = {
+      ad: document.getElementById("ad").value,
+      sql_sorgu: document.getElementById("sql_sorgu").value,
+      format: document.getElementById("format").value,
+      cron_ifade: document.getElementById("cron_ifade").value,
+      email: document.getElementById("email").value,
+      cc_email: document.getElementById("cc_email").value || null,
+    };
+    if (!veri.ad || !veri.sql_sorgu || !veri.cron_ifade || !veri.email) {
+      bildirimGoster("⚠️ Lütfen zorunlu alanları doldurun!", "#e67e22"); return;
+    }
+    const res = await fetch(`${API}/gorevler`, {
+      method: "POST", headers: authHeaders(), body: JSON.stringify(veri),
+    });
+    if (res.ok) {
+      bildirimGoster("✅ Görev başarıyla eklendi!");
+      ["ad","sql_sorgu","cron_ifade","email","cc_email"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("onizleme-alan").style.display = "none";
+      sekmeAc("gorevler", document.querySelectorAll(".sekme")[0]);
+      gorevleriYukle();
+      istatistikleriYukle();
+    } else {
+      bildirimGoster("❌ Görev eklenemedi!", "#c0001a");
+    }
+  }
+
+  async function gorevCalistir(id) {
+    bildirimGoster("⏳ Rapor hazırlanıyor...", "#e67e22");
+    const res = await fetch(`${API}/gorevler/${id}/calistir`, { method: "POST", headers: authHeaders() });
+    const veri = await res.json();
+    bildirimGoster(res.ok ? "✅ " + veri.mesaj : "❌ Hata oluştu!", res.ok ? "#2e7d32" : "#c0001a");
+    istatistikleriYukle();
+  }
+
+  async function gorevToggle(id) {
+    const res = await fetch(`${API}/gorevler/${id}/toggle`, { method: "PATCH", headers: authHeaders() });
+    const veri = await res.json();
+    bildirimGoster(veri.aktif ? "✅ Görev aktif edildi" : "⏸ Görev duraklatıldı", veri.aktif ? "#2e7d32" : "#757575");
+    gorevleriYukle();
+    istatistikleriYukle();
+  }
+
+  async function gorevSil(id) {
+    if (!confirm("Bu görevi silmek istediğinize emin misiniz?")) return;
+    await fetch(`${API}/gorevler/${id}`, { method: "DELETE", headers: authHeaders() });
+    bildirimGoster("🗑 Görev silindi", "#757575");
+    gorevleriYukle();
+    istatistikleriYukle();
+  }
+
+  async function cokKaynakliRapor() {
+    const dosya = document.getElementById("csv-dosya").files[0];
+    const sql = document.getElementById("ck-sql").value.trim();
+    const kolon = document.getElementById("ck-kolon").value.trim();
+
+    if (!dosya || !sql || !kolon) {
+        bildirimGoster("⚠️ Tüm alanları doldurun ve CSV yükleyin!", "#e67e22");
+        return;
+    }
+
+    bildirimGoster("⏳ Veriler birleştiriliyor...", "#e67e22");
+
+    const form = new FormData();
+    form.append("dosya", dosya);
+    form.append("sql_sorgu", sql);
+    form.append("birlestir_kolonu", kolon);
+
+    const res = await fetch(`${API}/cok-kaynakli-rapor`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` },
+        body: form,
+    });
+
+    if (!res.ok) {
+        const hata = await res.json();
+        bildirimGoster("❌ " + hata.detail, "#c0001a");
+        return;
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "birlesik_rapor.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    bildirimGoster("✅ Birleşik rapor indirildi!", "#2e7d32");
+}
+
+function ornekCsvIndir() {
+    const icerik = "sube_id,hedef_tutar,bolge_muduru\n1,5000000,Ahmet Yılmaz\n2,4500000,Mehmet Demir\n3,6000000,Ayşe Kaya\n4,3500000,Fatma Şahin\n5,7000000,Ali Öztürk";
+    const blob = new Blob([icerik], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ornek_sube_hedefleri.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    bildirimGoster("✅ Örnek CSV indirildi!", "#2e7d32");
+}
+
+  async function loglariYukle() {
+    const res = await fetch(`${API}/loglar`, { headers: authHeaders() });
+    const loglar = await res.json();
+    const tbody = document.getElementById("log-tablosu");
+    if (loglar.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="bos-mesaj">Henüz çalışma kaydı yok</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = loglar.map(l => `
+      <tr>
+        <td>${l.tarih}</td>
+        <td><strong>${l.gorev_ad}</strong></td>
+        <td><span class="log-durum-${l.durum === 'basarili' ? 'basarili' : 'hata'}">
+          ${l.durum === 'basarili' ? '✅ Başarılı' : '❌ Hata'}
+        </span></td>
+        <td style="color:#888;font-size:13px">${l.mesaj || '-'}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function onizle() {
+    const sql = document.getElementById("sql_sorgu").value.trim();
+    if (!sql) { bildirimGoster("⚠️ SQL sorgusu boş!", "#e67e22"); return; }
+    const res = await fetch(`${API}/onizle`, {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ sql_sorgu: sql }),
+    });
+    const veri = await res.json();
+    const alan = document.getElementById("onizleme-alan");
+    if (!res.ok) {
+      bildirimGoster("❌ " + veri.detail, "#c0001a"); return;
+    }
+    alan.style.display = "block";
+    alan.innerHTML = `
+      <table>
+        <thead><tr>${veri.kolonlar.map(k => `<th>${k}</th>`).join("")}</tr></thead>
+        <tbody>${veri.satirlar.map(r => `<tr>${r.map(c => `<td>${c ?? '-'}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+      <div style="padding:8px 14px;font-size:12px;color:#888">İlk ${veri.satirlar.length} satır gösteriliyor</div>
+    `;
+  }
+
+  function bildirimGoster(mesaj, renk = "#2e7d32") {
+    const el = document.getElementById("bildirim");
+    el.textContent = mesaj;
+    el.style.background = renk;
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 3000);
+  }
+
+  let sonNlpSql = "";
+
+async function nlpSorgu() {
+    const soru = document.getElementById("nlp-soru").value.trim();
+    if (!soru) { bildirimGoster("⚠️ Lütfen bir soru yazın!", "#e67e22"); return; }
+
+    document.getElementById("nlp-yukleniyor").style.display = "block";
+    document.getElementById("nlp-sql-alan").style.display = "none";
+    document.getElementById("nlp-sonuc-alan").style.display = "none";
+
+    const res = await fetch(`${API}/dogal-dil-sql`, {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ soru }),
+    });
+
+    document.getElementById("nlp-yukleniyor").style.display = "none";
+
+    if (!res.ok) {
+        const hata = await res.json();
+        bildirimGoster("❌ " + hata.detail, "#c0001a");
+        return;
+    }
+
+    const veri = await res.json();
+    sonNlpSql = veri.sql;
+
+    document.getElementById("nlp-sql-alan").style.display = "block";
+    document.getElementById("nlp-sql-goster").textContent = veri.sql;
+
+    if (veri.satirlar.length > 0) {
+        document.getElementById("nlp-sonuc-alan").style.display = "block";
+        document.getElementById("nlp-thead").innerHTML =
+            `<tr>${veri.kolonlar.map(k => `<th>${k}</th>`).join("")}</tr>`;
+        document.getElementById("nlp-tbody").innerHTML =
+            veri.satirlar.map(r =>
+                `<tr>${r.map(c => `<td>${c ?? '-'}</td>`).join("")}</tr>`
+            ).join("");
+        document.getElementById("nlp-kayit-sayisi").textContent =
+            `${veri.satirlar.length} kayıt bulundu`;
+            // AI yorum alanını göster
+        document.getElementById("ai-yorum-alan").style.display = "block";
+        document.getElementById("ai-yorum-icerik").style.display = "none";
+        document.getElementById("ai-yorum-yukleniyor").style.display = "none";
+        window._nlpSonucVeri = veri;
+    } else {
+        document.getElementById("nlp-sonuc-alan").style.display = "block";
+        document.getElementById("nlp-tbody").innerHTML =
+            `<tr><td colspan="10" class="bos-mesaj">Sonuç bulunamadı</td></tr>`;
+    }
+}
+async function aiYorumUret() {
+    if (!window._nlpSonucVeri) return;
+    const veri = window._nlpSonucVeri;
+
+    document.getElementById("ai-yorum-btn").disabled = true;
+    document.getElementById("ai-yorum-btn").textContent = "⏳ Analiz ediliyor...";
+    document.getElementById("ai-yorum-yukleniyor").style.display = "block";
+    document.getElementById("ai-yorum-icerik").style.display = "none";
+
+    const res = await fetch(`${API}/ai-yorum`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+            kolonlar: veri.kolonlar,
+            satirlar: veri.satirlar,
+            rapor_adi: document.getElementById("nlp-soru").value || "Rapor"
+        }),
+    });
+
+    document.getElementById("ai-yorum-btn").disabled = false;
+    document.getElementById("ai-yorum-btn").textContent = "🧠 Yorum Üret";
+    document.getElementById("ai-yorum-yukleniyor").style.display = "none";
+
+    if (res.ok) {
+        const sonuc = await res.json();
+        document.getElementById("ai-yorum-icerik").style.display = "block";
+        document.getElementById("ai-yorum-icerik").textContent = sonuc.yorum;
+    } else {
+        bildirimGoster("❌ AI yorum üretilemedi!", "#c0001a");
+    }
+}
+
+function nlpOrnekDoldur(el) {
+    document.getElementById("nlp-soru").value = el.textContent;
+    nlpSorgu();
+}
+
+function sqlRaporaEkle() {
+    if (!sonNlpSql) return;
+    document.getElementById("sql_sorgu").value = sonNlpSql;
+    sekmeAc("yeni", document.querySelectorAll(".sekme")[1]);
+    bildirimGoster("✅ SQL, Yeni Rapor formuna aktarıldı!", "#2e7d32");
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let chartlar = {};
+
+async function dashboardYukle() {
+    const res = await fetch(`${API}/dashboard`, { headers: authHeaders() });
+    const veri = await res.json();
+
+    // Özet kartlar
+    document.getElementById("d-musteri").textContent = veri.ozet.toplam_musteri;
+    document.getElementById("d-islem").textContent = veri.ozet.tamamlanan_islem;
+    document.getElementById("d-hacim").textContent = veri.ozet.hacim_milyon + "M";
+    document.getElementById("d-kredi").textContent = veri.ozet.onaylanan_kredi;
+
+    // Renk paleti
+    const KIRMIZI = '#C0001A';
+    const renkler = ['#C0001A','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f'];
+
+    // Aylık işlem hacmi — çizgi grafik
+    yenidenCiz('aylik-chart', 'bar', {
+        labels: veri.aylik_hacim.map(d => d.ay),
+        datasets: [{
+            label: 'İşlem Hacmi (₺)',
+            data: veri.aylik_hacim.map(d => d.toplam),
+            backgroundColor: KIRMIZI + 'CC',
+            borderColor: KIRMIZI,
+            borderWidth: 2,
+            borderRadius: 6,
+        }]
+    }, {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { ticks: { callback: v => (v/1000000).toFixed(1) + 'M₺' } }
+        }
+    });
+
+    // İşlem tipi dağılımı — pasta
+    yenidenCiz('islem-chart', 'doughnut', {
+        labels: veri.islem_dagilim.map(d => d.tip),
+        datasets: [{
+            data: veri.islem_dagilim.map(d => d.toplam),
+            backgroundColor: renkler,
+            borderWidth: 2,
+            borderColor: '#fff',
+        }]
+    }, {
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+        }
+    });
+
+    // Bölge bazlı müşteri — yatay bar
+    yenidenCiz('bolge-chart', 'bar', {
+        labels: veri.bolge_musteri.map(d => d.bolge),
+        datasets: [{
+            label: 'Müşteri Sayısı',
+            data: veri.bolge_musteri.map(d => d.sayi),
+            backgroundColor: renkler,
+            borderRadius: 6,
+        }]
+    }, {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { ticks: { stepSize: 1 } } }
+    });
+
+    // Kredi durumu — pasta
+    const krediRenkler = {
+        'Onaylandı': '#2e7d32',
+        'Reddedildi': '#C0001A',
+        'İncelemede': '#e65100'
+    };
+    yenidenCiz('kredi-chart', 'pie', {
+        labels: veri.kredi_durum.map(d => d.durum),
+        datasets: [{
+            data: veri.kredi_durum.map(d => d.adet),
+            backgroundColor: veri.kredi_durum.map(d => krediRenkler[d.durum] || '#999'),
+            borderWidth: 2,
+            borderColor: '#fff',
+        }]
+    }, {
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+        }
+    });
+}
+
+function yenidenCiz(id, tip, data, options = {}) {
+    if (chartlar[id]) chartlar[id].destroy();
+    const ctx = document.getElementById(id).getContext('2d');
+    chartlar[id] = new Chart(ctx, {
+        type: tip,
+        data: data,
+        options: { responsive: true, ...options }
+    });
+}
+</script>
+</body>
+</html>
